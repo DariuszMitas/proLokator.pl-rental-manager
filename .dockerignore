@@ -1,0 +1,12 @@
+.git
+.cursor
+.idea
+.vscode
+.openspec
+openspec
+var
+vendor
+.phpunit.cache
+Rental_Manager_OpenSpec.md
+*.sql
+*.dump

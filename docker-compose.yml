@@ -1,0 +1,49 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: rental-manager-symfony-php
+    ports:
+      - "${APP_PORT:-8087}:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      APP_SECRET: ${APP_SECRET:-public-demo-not-a-production-secret}
+      DATABASE_URL: mysql://app:app@database:3306/rental?serverVersion=10.11.2-MariaDB&charset=utf8mb4
+      DEMO_API_TOKEN: ${DEMO_API_TOKEN:-demo-api-token}
+      DEFAULT_URI: http://127.0.0.1:${APP_PORT:-8087}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - rental-demo
+
+  database:
+    image: mariadb:10.11
+    container_name: rental-manager-symfony-db
+    environment:
+      MARIADB_DATABASE: rental
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root-demo-only}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - rental_demo_db:/var/lib/mysql
+    networks:
+      - rental-demo
+
+networks:
+  rental-demo:
+    name: rental-manager-symfony
+
+volumes:
+  rental_demo_db:

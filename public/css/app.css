@@ -1,0 +1,93 @@
+/* Rental Manager demo design system, matching the source dark UI */
+:root {
+  --tile-bg: #123a61;
+  --tile-fg: #eef5fb;
+  --tile-muted: #c7d4e2;
+  --tile-outline: rgba(255, 255, 255, 0.3);
+  --gap: 0.5rem;
+  --radius: 1rem;
+  --card-padding: 0.7rem;
+  --font-compact: 0.95rem;
+  --app-bg: #0a0f16;
+  --card-dark-bg: #0f1a27;
+}
+
+body {
+  font-size: var(--font-compact);
+  background-color: var(--app-bg);
+}
+
+.app-main {
+  min-height: calc(100vh - 56px);
+}
+
+.card-dark {
+  background: var(--card-dark-bg);
+  color: #e6eef7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.toolbar {
+  gap: 0.5rem;
+}
+
+.code3 {
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 0.28rem 0.5rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  background: var(--card-dark-bg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+}
+
+.kpi-card .kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kpi-card .kpi-label {
+  color: var(--tile-muted);
+  font-size: 0.8rem;
+}
+
+.text-muted-2 {
+  color: #b8c6d6 !important;
+}
+
+.placeholder-group + .placeholder-group {
+  margin-top: 0.65rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.placeholder-group-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9fb3c8;
+  margin-bottom: 0.25rem;
+}
+
+.placeholder-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem;
+  align-items: center;
+  font-size: 0.78rem;
+  padding: 0.08rem 0;
+}
+
+.placeholder-token {
+  color: #9ecbff;
+  font-size: 0.72rem;
+}

@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Generate document{% endblock %}
+{% block body %}
+<div class="container py-3" style="max-width:720px">
+  <h1 class="h4 mb-3">Generate a local DOCX</h1>
+  <div class="card card-dark">
+    <div class="card-body">
+      <p class="text-secondary">Generation fills a local template from database values. No remote model is used.</p>
+      {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary mt-3" type="submit">Generate</button>
+      {{ form_end(form) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

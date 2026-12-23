@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% block title %}People{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  {% include '_partials/_breadcrumb.html.twig' with { items: [{ label: archived ? 'Archived people' : 'People' }] } %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">People</h1>
+    <div class="d-flex gap-2">
+      <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary{% if not archived %} active{% endif %}" href="{{ path('app_person_index') }}">Active</a>
+        <a class="btn btn-outline-secondary{% if archived %} active{% endif %}" href="{{ path('app_person_index', { archived: 1 }) }}">Archive</a>
+      </div>
+      <a class="btn btn-sm btn-primary" href="{{ path('app_person_new') }}"><i class="bi bi-plus-lg"></i> New person</a>
+    </div>
+  </div>
+  <div class="card card-dark">
+    <div class="table-responsive">
+      <table class="table table-sm table-dark table-hover align-middle mb-0">
+        <thead><tr><th>Last name</th><th>First name</th><th>Email</th><th>Phone</th><th></th></tr></thead>
+        <tbody>
+        {% for p in people %}
+          <tr>
+            <td>{{ p.lastName }}</td>
+            <td>{{ p.firstName }}</td>
+            <td>{{ p.email|default('—') }}</td>
+            <td>{{ p.phone|default('—') }}</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-light" href="{{ path('app_person_show', { id: p.id }) }}">{{ p.displayName }}</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-secondary">No people to show.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Documents{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  <h1 class="h4 mb-3">Documents</h1>
+  <div class="card card-dark">
+    <div class="table-responsive">
+      <table class="table table-sm table-dark table-hover mb-0">
+        <thead><tr><th>Title</th><th>Type</th><th>Unit</th></tr></thead>
+        <tbody>
+        {% for document in documents %}
+          <tr>
+            <td><a class="link-light" href="{{ path('app_document_show', { id: document.id }) }}">{{ document.title }}</a></td>
+            <td>{{ document.typeLabel }}</td>
+            <td>{{ document.unit ? document.unit.name : '—' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="text-center text-secondary py-4">No documents yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+parameters:
+    app.uploads_dir: '%kernel.project_dir%/var/uploads'
+    app.templates_dir: '%kernel.project_dir%/var/templates'
+    app.demo_api_token: '%env(DEMO_API_TOKEN)%'
+    app.frozen_now: '%env(default::APP_FROZEN_NOW)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\DocumentGenerator:
+        arguments:
+            $uploadsDir: '%app.uploads_dir%'
+            $templatesDir: '%app.templates_dir%'
+
+    App\Security\ApiTokenAuthenticator:
+        arguments:
+            $apiToken: '%app.demo_api_token%'
+
+    App\Time\DemoClock:
+        arguments:
+            $frozenNow: '%app.frozen_now%'
+
+    Symfony\Component\Clock\ClockInterface:
+        alias: App\Time\DemoClock

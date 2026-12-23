@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block body %}
+<div class="container py-3" style="max-width:860px">
+  <h1 class="h4 mb-3">{{ document.title }}</h1>
+  <div class="card card-dark mb-3">
+    <div class="card-body">
+      <p>{{ document.typeLabel }} · {{ document.status }}</p>
+      <div class="d-flex gap-2">
+        {% if document.file %}
+          <a class="btn btn-sm btn-primary" href="{{ path('app_document_download', { id: document.id }) }}">Download</a>
+        {% endif %}
+        <form method="post" action="{{ path('app_document_delete', { id: document.id }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('document_delete_' ~ document.id) }}">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="card card-dark">
+    <div class="card-header"><strong>Notes</strong></div>
+    <div class="card-body">
+      {% for note in notes %}
+        <div class="border-bottom border-secondary-subtle py-2">
+          <div class="small text-secondary">{{ note.createdAt|date('Y-m-d H:i') }} · {{ note.author.email }}</div>
+          <div>{{ note.body }}</div>
+        </div>
+      {% else %}
+        <p class="text-secondary">No notes yet.</p>
+      {% endfor %}
+      <form method="post" action="{{ path('app_document_note', { id: document.id }) }}" class="mt-3">
+        <input type="hidden" name="_token" value="{{ csrf_token('document_note_' ~ document.id) }}">
+        <textarea name="body" class="form-control mb-2" rows="2"></textarea>
+        <button class="btn btn-sm btn-primary">Save note</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

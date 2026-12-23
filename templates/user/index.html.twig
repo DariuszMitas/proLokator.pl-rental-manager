@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Administrators{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Administrators</h1>
+    <a class="btn btn-sm btn-primary" href="{{ path('app_user_new') }}">New administrator</a>
+  </div>
+  <div class="card card-dark">
+    <table class="table table-sm table-dark mb-0">
+      <thead><tr><th>Email</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user.email }}</td>
+          <td>{{ user.enabled ? 'Enabled' : 'Disabled' }}</td>
+          <td class="text-end">
+            {% if user.enabled %}
+              <form class="d-inline" method="post" action="{{ path('app_user_disable', { id: user.id }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('user_disable_' ~ user.id) }}">
+                <button class="btn btn-sm btn-outline-warning">Disable</button>
+              </form>
+            {% else %}
+              <form class="d-inline" method="post" action="{{ path('app_user_enable', { id: user.id }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('user_enable_' ~ user.id) }}">
+                <button class="btn btn-sm btn-outline-success">Enable</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

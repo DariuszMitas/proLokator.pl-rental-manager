@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+{% block title %}Units{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  {% include '_partials/_breadcrumb.html.twig' with { items: [{ label: archived ? 'Archived units' : 'Units' }] } %}
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h4 mb-0">Units</h1>
+      <div class="small text-secondary">Physical units — vacant / occupied, lease end, current-month payment</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-secondary{% if not archived %} active{% endif %}" href="{{ path('app_dashboard') }}">Active</a>
+        <a class="btn btn-outline-secondary{% if archived %} active{% endif %}" href="{{ path('app_dashboard', { archived: 1 }) }}">Archive</a>
+      </div>
+      <a href="{{ path('app_unit_new') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> New unit</a>
+    </div>
+  </div>
+
+  {% if not archived %}
+  <div class="row g-2 mb-3 kpis">
+    <div class="col-4">
+      <div class="kpi-card card"><div class="kpi-value"><strong>{{ summary.free }}</strong></div><div class="kpi-label">Vacant units</div></div>
+    </div>
+    <div class="col-4">
+      <div class="kpi-card card"><div class="kpi-value text-warning"><strong>{{ summary.ending }}</strong></div><div class="kpi-label">Leases ending within 30 days</div></div>
+    </div>
+    <div class="col-4">
+      <div class="kpi-card card"><div class="kpi-value text-danger"><strong>{{ summary.unpaid }}</strong></div><div class="kpi-label">Unpaid current month</div></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card card-dark">
+    <div class="table-responsive">
+      <table class="table table-sm table-dark table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Unit</th>
+            <th>Type</th>
+            <th>Owner</th>
+            <th>Tenants</th>
+            <th>Lease until</th>
+            <th>Payment</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for row in summary.rows %}
+          {% set u = row.unit %}
+          {% set c = row.contract %}
+          <tr>
+            <td><span class="code3">{{ u.code }}</span></td>
+            <td>
+              <a class="link-light text-decoration-none fw-semibold" href="{{ path('app_unit_card', { id: u.id }) }}">{{ u.name }}</a>
+              <div class="small text-secondary">{{ u.address }}{% if u.city %} · {{ u.city }}{% endif %}</div>
+            </td>
+            <td>{{ u.typeLabel }}</td>
+            <td>
+              {% if u.owner %}<a class="link-secondary" href="{{ path('app_person_show', { id: u.owner.id }) }}">{{ u.owner.displayName }}</a>{% endif %}
+            </td>
+            <td>
+              {% if c %}
+                {{ c.tenantLabel }}
+              {% else %}
+                <span class="badge text-bg-success">vacant</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if c and c.endDate %}
+                <span class="{% if row.endSoon %}text-warning{% endif %}">{{ c.endDate|date('Y-m-d') }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              {% if not c %}—{% elseif row.paid %}
+                <span class="badge text-bg-success">paid</span>
+              {% else %}
+                <span class="badge text-bg-danger">unpaid</span>
+              {% endif %}
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-light" href="{{ path('app_unit_card', { id: u.id }) }}">Card</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-secondary py-4">No units to show.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

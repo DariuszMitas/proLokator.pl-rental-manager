@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% block title %}Templates{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">DOCX templates</h1>
+    <a class="btn btn-sm btn-primary" href="{{ path('app_template_new') }}">Upload template</a>
+  </div>
+  <div class="card card-dark mb-3">
+    <div class="table-responsive">
+      <table class="table table-sm table-dark mb-0">
+        <thead><tr><th>Name</th><th>Type</th><th>Scope</th><th></th></tr></thead>
+        <tbody>
+        {% for template in templates %}
+          <tr>
+            <td>{{ template.name }}</td>
+            <td>{{ template.type }}</td>
+            <td>{{ template.unit ? template.unit.name : 'Global' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-light" href="{{ path('app_template_download', { id: template.id }) }}">Download</a>
+              <form class="d-inline" method="post" action="{{ path('app_template_delete', { id: template.id }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('template_delete_' ~ template.id) }}">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center text-secondary py-4">No templates yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card card-dark">
+    <div class="card-header"><strong>Placeholder catalog</strong></div>
+    <div class="card-body">
+      {% for group in placeholderCatalog %}
+        <div class="placeholder-group">
+          <div class="placeholder-group-title">{{ group.title }}</div>
+          {% for item in group.items %}
+            <div class="placeholder-row">
+              <span>{{ item.label }}</span>
+              <code class="placeholder-token">{{ item.key }}</code>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ unit.code }} · {{ unit.name }}{% endblock %}
+{% block body %}
+<div class="container-fluid py-3 px-3 px-lg-4">
+  {% include '_partials/_breadcrumb.html.twig' with {
+    items: [
+      { label: 'Units', route: 'app_dashboard' },
+      { label: unit.name }
+    ]
+  } %}
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h4 mb-1">
+        <span class="code3">{{ unit.code }}</span>
+        {{ unit.name }}
+        {% if unit.archived %}<span class="badge text-bg-secondary">archived</span>{% endif %}
+      </h1>
+      <div class="text-secondary">
+        {{ unit.typeLabel }}
+        {% if unit.address %} · {{ unit.address }}{% endif %}
+        {% if unit.city %} · {{ unit.city }}{% endif %}
+      </div>
+      <div class="mt-1">
+        Owner:
+        {% if unit.owner %}<a href="{{ path('app_person_show', { id: unit.owner.id }) }}">{{ unit.owner.displayName }}</a>{% endif %}
+        {% if unit.proxy %}
+          · proxy: <a href="{{ path('app_person_show', { id: unit.proxy.id }) }}">{{ unit.proxy.displayName }}</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-sm btn-outline-light" href="{{ path('app_unit_edit', { id: unit.id }) }}">Edit unit</a>
+      <a class="btn btn-sm btn-primary" href="{{ path('app_generate', { unit: unit.id, type: current ? 'ANEKS' : 'UMOWA' }) }}">
+        <i class="bi bi-magic"></i> {{ current ? 'Generate amendment' : 'Generate lease' }}
+      </a>
+      <a class="btn btn-sm btn-outline-light" href="{{ path('app_document_new', { id: unit.id }) }}">Add document</a>
+      {% if unit.archived %}
+        <form method="post" action="{{ path('app_unit_restore', { id: unit.id }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('unit_restore_' ~ unit.id) }}">
+          <button class="btn btn-sm btn-outline-success">Restore</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ path('app_unit_archive', { id: unit.id }) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('unit_archive_' ~ unit.id) }}">
+          <button class="btn btn-sm btn-outline-warning" {% if archiveBlock %}disabled title="{{ archiveBlock }}"{% endif %}>Archive</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% if archiveBlock %}<p class="small text-secondary">{{ archiveBlock }}</p>{% endif %}
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card card-dark mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Current contract</strong>
+          {% if current %}
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-light" href="{{ path('app_contract_edit', { id: unit.id, cid: current.id }) }}">Edit contract</a>
+              <form method="post" action="{{ path('app_contract_end', { id: unit.id, cid: current.id }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('contract_end_' ~ current.id) }}">
+                <button class="btn btn-sm btn-outline-warning">End contract</button>
+              </form>
+            </div>
+          {% else %}
+            <a class="btn btn-sm btn-primary" href="{{ path('app_contract_new', { id: unit.id }) }}">New contract</a>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          {% if current %}
+            <dl class="row mb-0">
+              <dt class="col-sm-4">Tenants</dt>
+              <dd class="col-sm-8">
+                {% for t in current.tenants %}
+                  <a href="{{ path('app_person_show', { id: t.id }) }}">{{ t.displayName }}</a>{% if not loop.last %}, {% endif %}
+                {% else %}—{% endfor %}
+              </dd>
+              <dt class="col-sm-4">Period</dt>
+              <dd class="col-sm-8">{{ current.startDate ? current.startDate|date('Y-m-d') : '—' }} – {{ current.endDate ? current.endDate|date('Y-m-d') : '—' }}</dd>
+              <dt class="col-sm-4">Rent / media</dt>
+              <dd class="col-sm-8">{{ current.rentAmount|default('—') }} PLN + {{ current.mediaAdvance|default('—') }} PLN</dd>
+              <dt class="col-sm-4">Due day</dt>
+              <dd class="col-sm-8">{{ current.dueDay }}</dd>
+              <dt class="col-sm-4">Deposit</dt>
+              <dd class="col-sm-8">{{ current.depositAmount|default('—') }} PLN</dd>
+            </dl>
+          {% else %}
+            <p class="text-secondary mb-0">This unit is vacant.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if current %}
+      <div class="card card-dark mb-3">
+        <div class="card-header"><strong>Payments {{ year }}</strong> <span class="small text-secondary">click a month</span></div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+            {% for m in 1..12 %}
+              <form method="post" action="{{ path('app_payment_month_toggle', { id: unit.id, year: year, month: m }) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('pay_' ~ unit.id ~ '_' ~ year ~ '_' ~ m) }}">
+                <button class="btn btn-sm {{ paid[m] is defined ? 'btn-success' : 'btn-outline-secondary' }}"
+                        {% if m == currentMonth %}aria-label="{{ paid[m] is defined ? 'Unmark current month' : 'Mark current month paid' }}"{% endif %}>
+                  {{ '%02d'|format(m) }}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+          <form method="post" action="{{ path('app_payment_toggle', { id: unit.id }) }}" class="mt-3">
+            <input type="hidden" name="_token" value="{{ csrf_token('payment_toggle_' ~ unit.id) }}">
+            <button class="btn btn-sm btn-primary" type="submit">{{ paid[currentMonth] is defined ? 'Unmark current month' : 'Mark current month paid' }}</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card card-dark mb-3">
+        <div class="card-header d-flex justify-content-between">
+          <strong>Documents</strong>
+          <a class="btn btn-sm btn-outline-light" href="{{ path('app_document_new', { id: unit.id }) }}">Add</a>
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for d in documents %}
+            <li class="list-group-item d-flex justify-content-between">
+              <div>
+                <a href="{{ path('app_document_show', { id: d.id }) }}">{{ d.title }}</a>
+                <div class="small text-secondary">{{ d.typeLabel }} · {{ d.status }}</div>
+              </div>
+              {% if d.hasFile %}
+                <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_document_download', { id: d.id }) }}">File</a>
+              {% endif %}
+            </li>
+          {% else %}
+            <li class="list-group-item text-secondary">No documents yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card card-dark mb-3">
+        <div class="card-header"><strong>Contract history</strong></div>
+        <ul class="list-group list-group-flush">
+          {% for c in history %}
+            <li class="list-group-item">
+              <span class="badge text-bg-{{ c.status == 'active' ? 'success' : 'secondary' }}">{{ c.status }}</span>
+              {{ c.tenantLabel }}
+              <div class="small text-secondary">{{ c.startDate ? c.startDate|date('Y-m-d') : '—' }} – {{ c.endDate ? c.endDate|date('Y-m-d') : '—' }}</div>
+            </li>
+          {% else %}
+            <li class="list-group-item text-secondary">No contracts yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="card card-dark">
+        <div class="card-header"><strong>Notes</strong></div>
+        <div class="card-body">
+          <form method="post" action="{{ path('app_unit_note', { id: unit.id }) }}" class="mb-3">
+            <input type="hidden" name="_token" value="{{ csrf_token('unit_note_' ~ unit.id) }}">
+            <textarea name="body" class="form-control mb-2" rows="2" placeholder="Short note…"></textarea>
+            <button class="btn btn-sm btn-primary">Save note</button>
+          </form>
+          {% for n in notes %}
+            <div class="border-bottom border-secondary-subtle py-2">
+              <div class="small text-secondary">{{ n.createdAt|date('Y-m-d H:i') }} · {{ n.author.email }}</div>
+              <div>{{ n.body|nl2br }}</div>
+            </div>
+          {% else %}
+            <div class="text-secondary">No notes yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

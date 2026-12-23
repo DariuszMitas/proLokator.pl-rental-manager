@@ -1,0 +1,15 @@
+{% if items is defined and items is not empty %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb mb-0">
+    {% for item in items %}
+      {% if not loop.last and item.route is defined %}
+        <li class="breadcrumb-item">
+          <a href="{{ path(item.route, item.params|default({})) }}">{{ item.label }}</a>
+        </li>
+      {% else %}
+        <li class="breadcrumb-item active" aria-current="page">{{ item.label }}</li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<div class="container py-5" style="max-width:420px">
+  <h1 class="h4 mb-3">Rental Manager — sign in</h1>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ path('app_login') }}">
+    <div class="mb-3">
+      <label for="inputEmail" class="form-label">Email</label>
+      <input type="email" id="inputEmail" name="email" class="form-control" required autofocus
+             value="{{ last_username }}" autocomplete="username">
+    </div>
+    <div class="mb-3">
+      <label for="inputPassword" class="form-label">Password</label>
+      <input type="password" id="inputPassword" name="password" class="form-control" required autocomplete="current-password">
+    </div>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+    <button class="btn btn-primary w-100" type="submit">Sign in</button>
+  </form>
+
+  {% if show_demo_hint %}
+  <div class="card card-dark mt-4">
+    <div class="card-body small">
+      <div class="text-secondary mb-1">Demo administrator</div>
+      <div>Email: <code>admin@example.test</code></div>
+      <div>Password: <code>DemoAdmin!2026</code></div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
